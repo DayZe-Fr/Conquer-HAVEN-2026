@@ -5,7 +5,7 @@ using UnityEngine.Tilemaps;
 [DefaultExecutionOrder(-100)]
 public class TilemapUtil : MonoBehaviour
 {
-    public static TilemapUtil instance { get; private set; }
+    public static TilemapUtil instance { get; private set; } // doing bot handler and only now realized, why the hell do i have this ?
 
     [SerializeField]
     private Tilemap _mainMap;
@@ -64,7 +64,7 @@ public class TilemapUtil : MonoBehaviour
         return _mainMap.GetTile(cell) != null;
     }
 
-    public void setTile(Vector3Int cell, TileBase tile)
+    public void setTile(Vector3Int cell, TileBase tile) //legitabmetly, if you asked me, "why the fuck do you have all of this one liner fucntions, i could not answer you. i wanred to look cool i guess
     {
         _mainMap.SetTile(cell, tile);
     }

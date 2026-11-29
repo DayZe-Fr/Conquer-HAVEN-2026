@@ -124,7 +124,11 @@ public class TilemapHandler : MonoBehaviour
     {
         if (!_util.checkInBounds(cellPosition)) return;
 
+        TileSetting curCellSetting = _util.getSettingByCell(cellPosition);
+        if (curCellSetting != null) _bothandler.ReclaimBotTile(cellPosition, curCellSetting.Accociate);
+
         TileBase targettedcell = _util.getSettingsByType(tileName).Tile;
+
 
         _util.setTile(cellPosition, targettedcell);
     }
@@ -224,17 +228,46 @@ public class TilemapHandler : MonoBehaviour
     {
         if (!_util.checkInBounds(cell)) return false;
 
-        if (_util.isTileOwned(cell)) return false;
+        // if (_util.isTileOwned(cell)) return false; //scrapped for a more andavcned check
 
-        return true;
+        // note to self
+        // what this needs to check
+        // 1) is the tile empty? -> return true
+        // 2) does the player own this tile? -> yes
+        // 3) does another bot own this tile?
+        //      -> is that bot Alive?
+        //          if true -> false
+        //          if false -> true
+
+        if (_util.getTile(cell) == null) return true; //1
+
+        if (doesPlayerOwnTile(cell)) return true; //2
+
+        // uh, at this point its confirmed another bot owns it. just gotta check if it can be snagged ig
+
+        Player_Identifier idofTileOwnerBot = _util.getSettingByTile(_util.getTile(cell)).Accociate;
+
+        if (!_bothandler.isBotAlive(idofTileOwnerBot)) return true;
+
+        // i also just relaized, this will aslo need to check that the bot isnt tryna claim one of its own tiles.
+
+        if (_util.getSettingByTile(_util.getTile(cell)).Accociate == id) return false;
+        return false;
     }
 
     public bool claimBotTile(Vector3Int cell, Player_Identifier id)
     {
         if (!canBotClaim(cell, id)) return false;
 
-        _util.setTile(cell, _util.getSettingsByType(_spawnTiles[id]).Tile);
+        // 1) is this a player's tile? -> run a fucntion to do the player failure, then return true
+        // 2) does the player OWN the tile? -> clear it from playrs ownership, then run like normal
+        // 3) otherwise run liek normal idk
+        
+        if (cell == Player1Pos) { playerFail(); return true;}
+        // if (doesPlayerOwnTile(cell)) //realized its redundant because the players system uses the tilemap anyway and doesnt store the tiles.
 
+        editTile(cell, _spawnTiles[id]);
+        // _util.setTile(cell, _util.getSettingsByType(_spawnTiles[id]).Tile);
         return true;
     }
 
@@ -260,6 +293,18 @@ public class TilemapHandler : MonoBehaviour
         if (setting == null) return TileTypes.Tar;
 
         return setting.Type;
+    }
+
+    public bool doesPlayerOwnTile(Vector3Int cell)
+    {
+        Player_Identifier TEMPORARY_HARDCODED_PLAYER_IDENTIFIER = Player_Identifier.Player1;
+        if (_util.getTile(cell) == _util.getSettingsByType(_spawnTiles[TEMPORARY_HARDCODED_PLAYER_IDENTIFIER]).Tile) return true;
+        return false;
+    }
+
+    public void playerFail()
+    {
+        Debug.Log("U FAILURE");
     }
 }
 

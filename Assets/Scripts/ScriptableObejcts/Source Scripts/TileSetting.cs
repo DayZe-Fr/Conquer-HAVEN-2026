@@ -10,7 +10,7 @@ public class TileSetting : ScriptableObject
 
     [SerializeField]
     private Player_Identifier _accociate;
-    public Player_Identifier Accociate => _accociate;
+    public Player_Identifier Accociate => _accociate; //feel like a genius with this vocab yo
 
     [SerializeField]
     private Texture2D _texture;

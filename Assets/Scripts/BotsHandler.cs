@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class BotsHandler : MonoBehaviour
+public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be bothered to recode)
 {
     [SerializeField]
     private static TilemapHandler tileMap_Handler;
@@ -25,7 +25,7 @@ public class BotsHandler : MonoBehaviour
         initialized = true;
     }
 
-public static void botsTurn()
+    public static void botsTurn()
     {
         if (bots == null || tileMap_Handler == null) return;
 
@@ -48,7 +48,7 @@ public static void botsTurn()
                     Vector3Int targetCell = ownedCell + direction;
 
                     if (!availableCells.Contains(targetCell) &&
-                        tileMap_Handler.canBotClaim(targetCell, bot.identifer))
+                        tileMap_Handler.canBotClaim(targetCell, bot.identifer)) // marked for needed modification (donezo)
                     {
                         availableCells.Add(targetCell);
                     }
@@ -59,11 +59,46 @@ public static void botsTurn()
 
             Vector3Int chosenCell = availableCells[Random.Range(0, availableCells.Count)];
 
-            if (tileMap_Handler.claimBotTile(chosenCell, bot.identifer))
+            if (tileMap_Handler.claimBotTile(chosenCell, bot.identifer)) // marked for needed modification
             {
                 bot.ownedTiles.Add(chosenCell);
             }
+        } 
+    }
+
+    public void ReclaimBotTile(Vector3Int cell, Player_Identifier id)
+    {
+        Bot OwnerBot = bots[1];
+        bool foundTarget = false;
+
+        foreach (Bot tester in bots)
+        {
+            if (tester.identifer == id)
+            {
+                OwnerBot = tester;
+                foundTarget = true;
+            }
         }
+
+        if (!foundTarget) return;
+
+        OwnerBot.ownedTiles.Remove(cell);
+    }
+
+    public bool isBotAlive(Player_Identifier id)
+    {
+        bool isalive = false;
+
+        foreach (Bot botter in bots)
+        {
+            if (botter.identifer == id)
+            {
+                isalive = true;
+                break;
+            }
+        }
+
+        return isalive;
     }
 
     private class Bot
