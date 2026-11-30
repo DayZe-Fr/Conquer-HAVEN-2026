@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -73,6 +74,57 @@ public class TilemapHandler : MonoBehaviour
     private Dictionary<Player_Identifier, TileTypes> _spawnTiles;
     private bool spawned = false;
     public Vector3Int Player1Pos => player1.playerPos;
+
+    
+
+    private static bool _isPlayer1Alive = true;
+    public static bool isPlayer1Alive => _isPlayer1Alive;
+    [SerializeField]
+    private GameObject resetScreenObject;
+    [SerializeField]
+    private Image resetScreen;
+    [SerializeField]
+    private Image resetButtonImage;
+    public static void reset()
+    {
+        _isPlayer1Alive = true;
+        player1.playerPos = new Vector3Int(-6, 2, 0);
+    }
+    public void playerFail()
+    {
+        _isPlayer1Alive = false;
+        resetScreenObject.SetActive(true);
+
+        // first the text
+        DTweenLib.NewTween(
+            1f,
+            2f,
+            () => resetScreen.color.a,
+            v =>
+            {
+                Color cur = resetScreen.color;
+                cur.a = v;
+                resetScreen.color = cur;
+            }
+        );
+
+        Scheduler.current.ExecuteLater(() =>
+            {
+                DTweenLib.NewTween(
+                1f,
+                2f,
+                () => resetButtonImage.color.a,
+                v =>
+                {
+                    Color cur = resetButtonImage.color;
+                    cur.a = v;
+                    resetButtonImage.color = cur;
+                }
+                );
+            },
+            1f
+        );
+    }
 
     private static class player1
     {
@@ -302,10 +354,6 @@ public class TilemapHandler : MonoBehaviour
         return false;
     }
 
-    public void playerFail()
-    {
-        Debug.Log("U FAILURE");
-    }
 }
 
 public static class MapSize

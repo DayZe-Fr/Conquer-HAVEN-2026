@@ -101,14 +101,14 @@ public class Tween<T> : Tween
     public Func<T, T, float, T> IncrementFunction;
     public override void UpdateTween(float DeltaTime)
     {
-        float ProgressValue = Mathf.Clamp01(this.progress/this.Duration);
-        var Value = this.IncrementFunction(this.Start, this.End, ProgressValue);
-        setValue(Value);
-        this.progress += DeltaTime;
+        try {
+            float ProgressValue = Mathf.Clamp01(this.progress/this.Duration);
+            var Value = this.IncrementFunction(this.Start, this.End, ProgressValue);
+            setValue(Value);
+            this.progress += DeltaTime;
+        } catch
+        {
+            this.progress += this.Duration;
+        }
     }
-}
-
-public class ScreenShake
-{
-    
 }

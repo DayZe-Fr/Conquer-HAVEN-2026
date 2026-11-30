@@ -60,6 +60,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (!TilemapHandler.isPlayer1Alive) return;
         if (Mouse.current.leftButton.wasPressedThisFrame) {
             if (MoveMode)
             {
@@ -183,7 +184,7 @@ public class PlayerController : MonoBehaviour
 
     public void setMoveMode()
     {
-        if (MoveMode) return;
+        if (MoveMode || !TilemapHandler.isPlayer1Alive) return;
         MoveMode = true;
         _particlesHandler.ArrowTrailToggle(true);
     }

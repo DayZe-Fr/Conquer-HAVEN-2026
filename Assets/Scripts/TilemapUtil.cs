@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 [DefaultExecutionOrder(-100)]
@@ -91,6 +92,12 @@ public class TilemapUtil : MonoBehaviour
     public TileSetting getSettingByCell(Vector3Int cell)
     {
         return getSettingByTile(_mainMap.GetTile(cell));
+    }
+
+    public void resetScene()
+    {
+        TilemapHandler.reset();
+        SceneManager.LoadScene(0);
     }
 
 }

@@ -2,13 +2,16 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
+// [DefaultExecutionOrder(-99)]
 public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be bothered to recode)
 {
-    [SerializeField]
-    private static TilemapHandler tileMap_Handler;
-    private static List<Bot> bots;
+    public static BotsHandler instance {get; private set;}
 
-    private static bool initialized = false;
+    [SerializeField]
+    private TilemapHandler tileMap_Handler;
+    private List<Bot> bots;
+
+    private bool initialized = false;
 
     public void Init(Dictionary<Player_Identifier, Vector3Int> spawnPos)
     {
@@ -25,7 +28,12 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
         initialized = true;
     }
 
-    public static void botsTurn()
+    void Awake()
+    {
+        instance = this;
+    }
+
+    public void botsTurn()
     {
         if (bots == null || tileMap_Handler == null) return;
 
@@ -122,8 +130,8 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
 
     public static bool isBotPos(Vector3Int cell)
     {
-        if (bots == null) return false;
-        foreach (Bot bot in bots)
+        if (instance.bots == null) return false;
+        foreach (Bot bot in instance.bots)
         {
             if (bot.BotPos == cell) return true;
         }
@@ -133,13 +141,13 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
     public static void deleteBot(Vector3Int cell)
     {
         Bot bottodelete = getBotByCell(cell);
-        tileMap_Handler.deleteCharacterTile(cell);
-        bots.Remove(bottodelete);
+        instance.tileMap_Handler.deleteCharacterTile(cell);
+        instance.bots.Remove(bottodelete);
     }
 
     private static Bot getBotByCell(Vector3Int cell)
     {
-        foreach (Bot bot in bots)
+        foreach (Bot bot in instance.bots)
         {
             if (bot.BotPos == cell)
             return bot;
