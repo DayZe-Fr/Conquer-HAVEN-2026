@@ -68,21 +68,15 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
 
     public void ReclaimBotTile(Vector3Int cell, Player_Identifier id)
     {
-        Bot OwnerBot = bots[1];
-        bool foundTarget = false;
+        if (bots == null) return;
 
         foreach (Bot tester in bots)
         {
             if (tester.identifer == id)
             {
-                OwnerBot = tester;
-                foundTarget = true;
+                tester.ownedTiles.Remove(cell);
             }
         }
-
-        if (!foundTarget) return;
-
-        OwnerBot.ownedTiles.Remove(cell);
     }
 
     public bool isBotAlive(Player_Identifier id)

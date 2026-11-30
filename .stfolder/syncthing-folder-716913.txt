@@ -1,0 +1,5 @@
+# This directory is a Syncthing folder marker.
+# Do not delete.
+
+folderID: rtox3-kbdol
+created: 2026-11-30T20:48:29+11:00
