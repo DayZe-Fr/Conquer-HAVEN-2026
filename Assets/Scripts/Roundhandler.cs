@@ -36,14 +36,15 @@ public class Roundhandler : MonoBehaviour
 
     public void nextRound()
     {
-        BotsHandler.botsTurn();
+        BotsHandler.instance.botsTurn();
         _rounds += 1;
         updateUI();
     }
 
     public void skipRound()
     {
-        BotsHandler.botsTurn();
+        if (!TilemapHandler.isPlayer1Alive) return;
+        BotsHandler.instance.botsTurn();
         _rounds += 1;
         _points += 2;
         updateUI();

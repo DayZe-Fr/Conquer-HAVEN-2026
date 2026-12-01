@@ -2,13 +2,16 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class BotsHandler : MonoBehaviour
+// [DefaultExecutionOrder(-99)]
+public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be bothered to recode)
 {
-    [SerializeField]
-    private static TileMap_Handler tileMap_Handler;
-    private static List<Bot> bots;
+    public static BotsHandler instance {get; private set;}
 
-    private static bool initialized = false;
+    [SerializeField]
+    private TilemapHandler tileMap_Handler;
+    private List<Bot> bots;
+
+    private bool initialized = false;
 
     public void Init(Dictionary<Player_Identifier, Vector3Int> spawnPos)
     {
@@ -21,11 +24,16 @@ public class BotsHandler : MonoBehaviour
             Bot newBot = new Bot(entry.Value, entry.Key);
             bots.Add(newBot);
         }
-        tileMap_Handler = gameObject.GetComponent<TileMap_Handler>();
+        tileMap_Handler = gameObject.GetComponent<TilemapHandler>();
         initialized = true;
     }
 
-public static void botsTurn()
+    void Awake()
+    {
+        instance = this;
+    }
+
+    public void botsTurn()
     {
         if (bots == null || tileMap_Handler == null) return;
 
@@ -48,7 +56,7 @@ public static void botsTurn()
                     Vector3Int targetCell = ownedCell + direction;
 
                     if (!availableCells.Contains(targetCell) &&
-                        tileMap_Handler.canBotClaim(targetCell, bot.identifer))
+                        tileMap_Handler.canBotClaim(targetCell, bot.identifer)) // marked for needed modification (donezo)
                     {
                         availableCells.Add(targetCell);
                     }
@@ -59,11 +67,40 @@ public static void botsTurn()
 
             Vector3Int chosenCell = availableCells[Random.Range(0, availableCells.Count)];
 
-            if (tileMap_Handler.claimBotTile(chosenCell, bot.identifer))
+            if (tileMap_Handler.claimBotTile(chosenCell, bot.identifer)) // marked for needed modification
             {
                 bot.ownedTiles.Add(chosenCell);
             }
+        } 
+    }
+
+    public void ReclaimBotTile(Vector3Int cell, Player_Identifier id)
+    {
+        if (bots == null) return;
+
+        foreach (Bot tester in bots)
+        {
+            if (tester.identifer == id)
+            {
+                tester.ownedTiles.Remove(cell);
+            }
         }
+    }
+
+    public bool isBotAlive(Player_Identifier id)
+    {
+        bool isalive = false;
+
+        foreach (Bot botter in bots)
+        {
+            if (botter.identifer == id)
+            {
+                isalive = true;
+                break;
+            }
+        }
+
+        return isalive;
     }
 
     private class Bot
@@ -93,8 +130,8 @@ public static void botsTurn()
 
     public static bool isBotPos(Vector3Int cell)
     {
-        if (bots == null) return false;
-        foreach (Bot bot in bots)
+        if (instance.bots == null) return false;
+        foreach (Bot bot in instance.bots)
         {
             if (bot.BotPos == cell) return true;
         }
@@ -104,13 +141,13 @@ public static void botsTurn()
     public static void deleteBot(Vector3Int cell)
     {
         Bot bottodelete = getBotByCell(cell);
-        tileMap_Handler.deleteCharacterTile(cell);
-        bots.Remove(bottodelete);
+        instance.tileMap_Handler.deleteCharacterTile(cell);
+        instance.bots.Remove(bottodelete);
     }
 
     private static Bot getBotByCell(Vector3Int cell)
     {
-        foreach (Bot bot in bots)
+        foreach (Bot bot in instance.bots)
         {
             if (bot.BotPos == cell)
             return bot;
