@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
@@ -44,6 +45,8 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField]
     private SoundEffect playerMove;
+    [SerializeField]
+    private SoundEffect BotDamaged;
 
     [SerializeField]
     private GameObject player;
@@ -99,6 +102,12 @@ public class PlayerController : MonoBehaviour
     {
         Player_Identifier TEMPORARY_HARDCODED_PLAYER_IDENTIFIER = Player_Identifier.Player1; // Full caps to grab attention, like yelling, "THERES DIRT HERE". hardcoded for noww but i will flexible-ify it laters.
         bool canMove = true;
+
+        Vector3Int directionOfBounce;
+        Vector3Int nextCell;
+        bool isBotBounce = false;
+
+
         if (cellToMove.x == _tileHandler.Player1Pos.x &&
             _tileUtil.checkInBounds(cellToMove) &&
             _tileHandler.isOwnedBy(cellToMove, TEMPORARY_HARDCODED_PLAYER_IDENTIFIER)
@@ -110,6 +119,11 @@ public class PlayerController : MonoBehaviour
             if (cellToMove.y < CurrentPos.y) dir = -1;
             else dir = 1;
 
+            directionOfBounce = Vector3Int.up * dir;
+            directionOfBounce = Vector3Int.RoundToInt(Vector3.Normalize(directionOfBounce));
+            nextCell = cellToMove + directionOfBounce;
+            isBotBounce = _tileHandler.isFacingBot(cellToMove, directionOfBounce);
+
             Vector3Int checkingTile;
 
             for (int tile_num = 1; 
@@ -120,6 +134,7 @@ public class PlayerController : MonoBehaviour
                 checkingTile = new Vector3Int(CurrentPos.x, CurrentPos.y+(tile_num * dir), 0);
                 if (!_tileHandler.isOwnedBy(checkingTile, TEMPORARY_HARDCODED_PLAYER_IDENTIFIER)) {
                     canMove = false;
+                    isBotBounce = false; ///////////////////////////////////////////////////////////////////// idk
                     break;
                 }
             }
@@ -127,6 +142,12 @@ public class PlayerController : MonoBehaviour
             {
                 _audioHandler.playAudio(playerMove);
                 rollover(cellToMove);
+                if (isBotBounce) {
+                    Scheduler.current.ExecuteLater(() => {
+                        BotsHandler.setBotIsDamagedByCell(nextCell, 0.5f);
+                        _audioHandler.playAudio(BotDamaged);
+                    }, 0.2f);
+                }   
             }
         }
 
@@ -142,6 +163,11 @@ public class PlayerController : MonoBehaviour
 
             if (cellToMove.x < CurrentPos.x) dir = -1;
             else dir = 1;
+
+            directionOfBounce = Vector3Int.right * dir;
+            directionOfBounce = Vector3Int.RoundToInt(Vector3.Normalize(directionOfBounce));
+            nextCell = cellToMove + directionOfBounce;
+            isBotBounce = _tileHandler.isFacingBot(cellToMove, directionOfBounce);
 
             Vector3Int checkingTile;
 
@@ -166,6 +192,12 @@ public class PlayerController : MonoBehaviour
             {
                 _audioHandler.playAudio(playerMove);
                 rollover(cellToMove);
+                if (isBotBounce) {
+                    Scheduler.current.ExecuteLater(() => {
+                        BotsHandler.setBotIsDamagedByCell(nextCell, 0.5f);
+                        _audioHandler.playAudio(BotDamaged);
+                    }, 0.2f);
+                }
             }
         }
         

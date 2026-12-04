@@ -102,30 +102,27 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
 
         return isalive;
     }
-
-    private class Bot
+    
+    public static float getBotCostMultiplierByCell(Vector3Int cell)
     {
-        private Vector3Int _BotPos;
-        public Vector3Int BotPos => _BotPos;
-        private List<Vector3Int> _ownedTiles;
-        public List<Vector3Int> ownedTiles => _ownedTiles;
-        private Player_Identifier _identifer;
-        public Player_Identifier identifer => _identifer;
+        Bot botinquestion = getBotByCell(cell);
 
-        public Bot(Vector3Int SpawnPos, Player_Identifier Botidentifier)
+        if (botinquestion == null)
         {
-            _BotPos = SpawnPos;
-            _ownedTiles = new List<Vector3Int>()
-            {
-                SpawnPos
-            };
-            _identifer = Botidentifier;
+            return -1f;
         }
 
-        public void ChangeBotPos(Vector3Int newPos)
-        {
-            _BotPos = newPos;
-        }
+        return botinquestion.captureCostMultiplier;
+    }
+
+    public static void setIsBotDamagedByCell(Vector3Int cell)
+    {
+        Bot thebot = getBotByCell(cell);
+
+        if (thebot == null) return;
+
+        thebot.isDamaged = true;
+        thebot.captureCostMultiplier = 0.5f;
     }
 
     public static bool isBotPos(Vector3Int cell)
@@ -155,4 +152,61 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
 
         return null;
     }
+
+    public static float getBotCaptureCostMultiplierByCell(Vector3Int cell)
+    {
+        Bot botincell = getBotByCell(cell);
+
+        if (botincell == null) return -1;
+
+        return botincell.captureCostMultiplier;
+    }
+
+    // public static bool isBotInCell(Vector3Int cell)
+    // {
+    //     Bot botincell = getBotByCell(cell);
+
+    //     if (botincell == null) return false;
+
+    //     return true;
+    // }
+
+    public static void setBotIsDamagedByCell(Vector3Int cell, float newCaptureCostMultiplier)
+    {
+        Bot botincell = getBotByCell(cell);
+
+        if (botincell == null) return;
+
+        botincell.isDamaged = true;
+        botincell.captureCostMultiplier = newCaptureCostMultiplier;
+    }
+
+    private class Bot
+    {
+        private Vector3Int _BotPos;
+        public Vector3Int BotPos => _BotPos;
+        private List<Vector3Int> _ownedTiles;
+        public List<Vector3Int> ownedTiles => _ownedTiles;
+        private Player_Identifier _identifer;
+        public Player_Identifier identifer => _identifer;
+        public float captureCostMultiplier = 1;
+        public bool isDamaged = false;
+        public bool hasActedToDamage = false;
+
+        public Bot(Vector3Int SpawnPos, Player_Identifier Botidentifier)
+        {
+            _BotPos = SpawnPos;
+            _ownedTiles = new List<Vector3Int>()
+            {
+                SpawnPos
+            };
+            _identifer = Botidentifier;
+        }
+
+        public void ChangeBotPos(Vector3Int newPos)
+        {
+            _BotPos = newPos;
+        }
+    }
+
 }

@@ -266,14 +266,38 @@ public class TilemapHandler : MonoBehaviour
         return true;
     }
 
-    private int getTileCost(Vector3Int cell)
+    public int getTileCost(Vector3Int cell)
     {
         TileBase targetTile = _util.getTile(cell);
 
-        if (targetTile == null) return 1;
-        if (BotsHandler.isBotPos(cell)) return 8;
+        // if (targetTile == null) return 1;
+        if (targetTile == null) return calculateCaptureCost(cell, 1, 0.25f);
+        if (BotsHandler.isBotPos(cell))
+        {
+            float multiplier = BotsHandler.getBotCaptureCostMultiplierByCell(cell);
+
+            if (multiplier == -1) Debug.Log("-1 here");
+
+            return (int)Mathf.Round(8 * multiplier);
+        }
     
         return 4;
+    }
+
+    private int calculateCaptureCost(Vector3Int cell, int baseCost, float gradient) //need to make this more flxible
+    {
+        float distanceX = Mathf.Abs(cell.x - Player1Pos.x);
+        float distanceY = Mathf.Abs(cell.y - Player1Pos.y);
+        float distance = Mathf.Sqrt((distanceX*distanceX) + (distanceY*distanceY));
+
+        int range = Mathf.Max(0, Mathf.CeilToInt(distance) - 1);
+
+        float multiplier = 1f + (range * gradient); // r -> range. c: [0, inf) -> R, c(r) = 1 + {gradient}*r ... uh, never thought methods would come in handy
+
+        multiplier = Mathf.Min(multiplier, 3f);
+
+        // Debug.Log(baseCost * multiplier);
+        return Mathf.CeilToInt(baseCost * multiplier);
     }
 
     public bool canBotClaim(Vector3Int cell, Player_Identifier id) //this mneeds to be modifiled again cuz it still aint taking other tiles, but thast a bit of work for the bot ai rework, so ima leave it fer now
@@ -354,6 +378,14 @@ public class TilemapHandler : MonoBehaviour
         return false;
     }
 
+    public bool isFacingBot(Vector3Int TargetedCell, Vector3Int Dir)
+    {
+        Vector3Int cellToCheck = TargetedCell + Dir;
+
+        if (!BotsHandler.isBotPos(cellToCheck)) return false;
+        
+        return true;
+    }
 }
 
 public static class MapSize
