@@ -20,3 +20,6 @@ and
 Careful, if you try to stay still, you will quickly find that the costs are based on how far you are from the tile you're trying to claim.
 
 If you move your player to a tile directly adjacent to a enemy, the player will perform a bounce, and cut the cost of their character tiles by half!
+
+
+### Itch.io link: https://diocario.itch.io/conquer
