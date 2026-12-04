@@ -1,11 +1,25 @@
-Theme: **bounce back**
+# HackClub; HAVEN & HARVEST, 2026!
 
-Idea: Conquer a 2d 10x10 grid, where players and enemies are placed at random outside a 3x3 of them. 
+## Game by: Dion, Asher, Sadev
 
-each round the player gets two points. each point can be used towards gaining tiles.
+## Theme: Bounce Back
 
-the player can launch through their own tiles (for 1 point) and hit enemies to reduce the amount needed to defeat them, but only when they are right next to their tile. 
+**Main Idea**: Conquer, a 2d puzzle with a 10 x 10 grid, where the player and the enemies try to destroy each other's Tokens. The Player can bounce around while gaining points to conquer more ground!
 
-enemy tiles can be claimed 4 points, and enemies can be defeated for 8 points, and unclaimed tiles are 1 point.
+**Gameplay**: 
+The player may skip a turn to gain points
+Using points, they can claim tiles.
 
-Itch.io link: https://diocario.itch.io/conquer
+The tile you take *must* be in range of a tile you already own.
+
+Click the move button and select a owned tile. If:
+- That tile is owned by you
+and
+- There is a direct, cardinal array of owned tiles to that psoition, the player's token will be "kicked" there.
+
+Careful, if you try to stay still, you will quickly find that the costs are based on how far you are from the tile you're trying to claim.
+
+If you move your player to a tile directly adjacent to a enemy, the player will perform a bounce, and cut the cost of their character tiles by half!
+
+
+### Itch.io link: https://diocario.itch.io/conquer
