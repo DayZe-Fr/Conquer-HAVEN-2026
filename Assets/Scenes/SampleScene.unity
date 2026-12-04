@@ -11858,6 +11858,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraHandler
   _mainCamera: {fileID: 519420031}
+  _camObject: {fileID: 519420028}
+  maxXVariance: 0.3
+  maxYVariance: 0.3
 --- !u!114 &783917477
 MonoBehaviour:
   m_ObjectHideFlags: 0
