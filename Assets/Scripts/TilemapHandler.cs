@@ -105,7 +105,8 @@ public class TilemapHandler : MonoBehaviour
                 Color cur = resetScreen.color;
                 cur.a = v;
                 resetScreen.color = cur;
-            }
+            },
+            DTweenLib.Tweentype.EXPONENTIAL
         );
 
         Scheduler.current.ExecuteLater(() =>
@@ -119,7 +120,8 @@ public class TilemapHandler : MonoBehaviour
                     Color cur = resetButtonImage.color;
                     cur.a = v;
                     resetButtonImage.color = cur;
-                }
+                },
+                DTweenLib.Tweentype.EXPONENTIAL
                 );
             },
             1f

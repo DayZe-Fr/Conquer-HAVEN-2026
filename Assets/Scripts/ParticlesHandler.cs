@@ -117,7 +117,8 @@ public class ParticlesHandler : MonoBehaviour
             NewPos, 
             _overlayShiftDur, 
             () => _overlayCornerTop.transform.position, 
-            v => _overlayCornerTop.transform.position = v
+            v => _overlayCornerTop.transform.position = v,
+            DTweenLib.Tweentype.LINEAR
         );
 
 
@@ -134,7 +135,8 @@ public class ParticlesHandler : MonoBehaviour
             NewPos, 
             _overlayShiftDur, 
             () => _overlayCornerBottom.transform.position, 
-            v => _overlayCornerBottom.transform.position = v
+            v => _overlayCornerBottom.transform.position = v,
+            DTweenLib.Tweentype.LINEAR
         );
 
     }

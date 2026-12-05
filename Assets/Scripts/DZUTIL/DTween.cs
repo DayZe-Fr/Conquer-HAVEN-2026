@@ -21,7 +21,7 @@ public static class DTweenLib
     }
     private static List<Tween> Tasks = new List<Tween>();
 
-    public static void NewTween(Vector3 Target, float Duration, Func<Vector3> getter, Action<Vector3> setter)
+    public static void NewTween(Vector3 Target, float Duration, Func<Vector3> getter, Action<Vector3> setter, Tweentype type)
     {
         if (!IsInitialized)
         {
@@ -31,7 +31,16 @@ public static class DTweenLib
         NewItem.setValue = setter;
         NewItem.getValue = getter;
 
-        NewItem.IncrementFunction = Vector3.Lerp;
+        
+        if (type == Tweentype.LINEAR)
+        {
+            NewItem.IncrementFunction = Vector3.Lerp;
+        }
+        else if (type == Tweentype.EXPONENTIAL)
+        {
+            NewItem.IncrementFunction = (Vector3 start, Vector3 end, float prog) => Exponential_Larping(start, end, prog);
+        }
+
         NewItem.Duration = Duration;
         NewItem.Start = NewItem.getValue();
         NewItem.End = Target;
@@ -39,7 +48,7 @@ public static class DTweenLib
         Tasks.Add(NewItem);
     }
 
-     public static void NewTween(float Target, float Duration, Func<float> getter, Action<float> setter)
+    public static void NewTween(float Target, float Duration, Func<float> getter, Action<float> setter, Tweentype type)
     {
         if (!IsInitialized)
         {
@@ -52,7 +61,16 @@ public static class DTweenLib
         NewItem.setValue = setter;
         NewItem.getValue = getter;
 
-        NewItem.IncrementFunction = Mathf.Lerp;
+        if (type == Tweentype.LINEAR)
+        {
+            NewItem.IncrementFunction = Mathf.Lerp;
+        } else if (type == Tweentype.EXPONENTIAL)
+        {
+            NewItem.IncrementFunction = (float start, float end, float prog) => Exponential_Larping(start, end, prog);
+        }
+
+
+
         NewItem.Duration = Duration;
         NewItem.Start = NewItem.getValue();
         NewItem.End = Target;
@@ -84,6 +102,27 @@ public static class DTweenLib
             }
             Tasks[i].UpdateTween(DeltaTime);
         }
+    }
+
+    public static float Exponential_Larping(float start, float end, float progress)
+    {
+        return Mathf.Lerp(start, end, Mathf.Pow(progress, 2f));
+    }
+
+    public static Vector3 Exponential_Larping(Vector3 start, Vector3 end, float progress)
+    {
+        Vector3 val = new Vector3(
+            Mathf.Lerp(start.x, end.x, Mathf.Pow(progress, 2f)),
+            Mathf.Lerp(start.y, end.y, Mathf.Pow(progress, 2f)),
+            Mathf.Lerp(start.z, end.z, Mathf.Pow(progress, 2f))
+        );
+        return val;
+    }
+
+    public enum Tweentype
+    {
+        LINEAR,
+        EXPONENTIAL
     }
 }
 

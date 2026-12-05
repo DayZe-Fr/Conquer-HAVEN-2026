@@ -11861,7 +11861,7 @@ MonoBehaviour:
   _camObject: {fileID: 519420028}
   maxXVariance: 0.3
   maxYVariance: 0.3
-  cameraDefaultPosition: {x: 0.5, y: 0, z: 0}
+  cameraDefaultPosition: {x: 0.5, y: 0, z: -20}
 --- !u!114 &783917477
 MonoBehaviour:
   m_ObjectHideFlags: 0
