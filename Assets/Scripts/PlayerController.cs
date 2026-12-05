@@ -211,7 +211,7 @@ public class PlayerController : MonoBehaviour
 
         Vector3 pos = (Vector3)celltomove + new Vector3(0.5f, 0.5f, 0f);
 
-        DTweenLib.NewTween(pos, 0.2f, () => player.transform.position, v => player.transform.position = v);
+        DTweenLib.NewTween(pos, 0.2f, () => player.transform.position, v => player.transform.position = v, DTweenLib.Tweentype.EXPONENTIAL);
         Scheduler.current.ExecuteLater(() => DShakeLib.DoShake(0.2f, 0.1f), 0.2f);
     }
 
