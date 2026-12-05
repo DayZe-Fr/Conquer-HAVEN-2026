@@ -65,8 +65,7 @@ public class HighlightsHandler : MonoBehaviour
 
         if (!isVisible || !isInBounds)
         {
-            if (_tooltipObject.activeSelf)
-                _tooltipObject.SetActive(false);
+            if (_tooltipObject.activeSelf) _tooltipObject.SetActive(false);
 
             return;
         }
@@ -96,6 +95,14 @@ public class HighlightsHandler : MonoBehaviour
             Camera.main.ScreenToWorldPoint(mousepos)
         );
         return cell;
+    }
+
+    void Update()
+    {
+        if (!TilemapHandler.isPlayer1Alive)
+        {
+            if (_tooltipObject.activeSelf) _tooltipObject.SetActive(false);
+        }
     }
 }
 
