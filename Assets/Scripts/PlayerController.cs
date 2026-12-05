@@ -147,6 +147,8 @@ public class PlayerController : MonoBehaviour
                         BotsHandler.setBotIsDamagedByCell(nextCell, 0.5f);
                         _audioHandler.playAudio(BotDamaged);
                     }, 0.2f);
+                    
+                    _particlesHandler.EmitTileBurstAtCell(10, TileTypes.Fire, cellToMove);
                 }   
             }
         }
@@ -197,6 +199,8 @@ public class PlayerController : MonoBehaviour
                         BotsHandler.setBotIsDamagedByCell(nextCell, 0.5f);
                         _audioHandler.playAudio(BotDamaged);
                     }, 0.2f);
+
+                    _particlesHandler.EmitTileBurstAtCell(10, TileTypes.Fire, cellToMove);
                 }
             }
         }
