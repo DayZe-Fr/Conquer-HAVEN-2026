@@ -4,7 +4,7 @@
 
 ## Theme: Bounce Back
 
-**Main Idea**: Conquer, a 2d puzzle with a 10 x 10 grid, where the player and the enemies try to destroy each other's Tokens. The Player can bounce around while gaining points to conquer more ground!
+**Main Idea**: Conquer, a 2d puzzle with a 10x10 grid, where the player and the enemies try to destroy each other's Tokens. The Player can bounce around while gaining points to conquer more ground!
 
 **Gameplay**: 
 The player may skip a turn to gain points
@@ -15,14 +15,14 @@ The tile you take *must* be in range of a tile you already own.
 Click the move button and select a owned tile. If:
 - That tile is owned by you
 and
-- There is a direct, cardinal array of owned tiles to that psoition, the player's token will be "kicked" there.
+- There is a direct, cardinal array of owned tiles to that position, the player's token will be "kicked" there.
 
 Careful, if you try to stay still, you will quickly find that the costs are based on how far you are from the tile you're trying to claim.
 
 If you move your player to a tile directly adjacent to a enemy, the player will perform a bounce, and cut the cost of their character tiles by half!
 
 ## Who ?
-Ash - 2d Art
+Ash - 2D Art
 Dion - Building handler, Bug Fixing, Audio, Itch.io
 Sadev - Programming, Assembly, UI
 
