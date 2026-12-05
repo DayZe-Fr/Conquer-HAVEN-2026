@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UI;
 
 // [DefaultExecutionOrder(-99)]
 public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be bothered to recode)
@@ -17,6 +18,9 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
     private static BotChance defaultChanceSet = new BotChance(8, 8, 8);
 
     private bool initialized = false;
+
+    [SerializeField]
+    private bool canBotMove = true;
 
 
 
@@ -42,6 +46,7 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
 
     public void botsTurn()
     {
+        if (!canBotMove) return;
         if (bots == null || tileMap_Handler == null) return;
 
         foreach (Bot bot in bots)
@@ -217,6 +222,11 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
         Bot bottodelete = getBotByCell(cell);
         instance.tileMap_Handler.deleteCharacterTile(cell);
         instance.bots.Remove(bottodelete);
+
+        if (instance.bots.Count == 0)
+        {
+            instance.handleWinScreen();
+        }
     }
 
     private static Bot getBotByCell(Vector3Int cell)
@@ -300,6 +310,128 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
             BotAdjacentDefence_TakeChance_denom = defTake;
         }
     } 
+
+
+
+
+
+
+    
+
+
+
+    [SerializeField]
+    private GameObject _winScreen;
+    [SerializeField]
+    private GameObject _wintext_you;
+    [SerializeField]
+    private GameObject _wintext_win;
+    [SerializeField]
+    private Image _win_bg;
+    [SerializeField]
+    private GameObject _winrestart;
+
+    [SerializeField]
+    private Vector3 _wintext_youFinalPos;
+    [SerializeField]
+    private Vector3 _wintext_winFinalPos;
+    [SerializeField]
+    private Vector3 _winrestart_finalpos;
+
+    private bool _hasWon = false;
+    public bool hasWon => _hasWon;
+
+
+    public void handleWinScreen()
+    {
+        _hasWon = true;
+
+        _wintext_you.transform.localPosition = new Vector3(-1, -50, 0);
+        _wintext_win.transform.localPosition = new Vector3(1, -50, 0);
+        _winrestart.transform.localPosition = new Vector3(0, -50, 0);
+
+        float timeTotarget = 1.5f;
+
+        Color bgColor = _win_bg.color;
+        bgColor.a = 0f;
+        _win_bg.color = bgColor;
+
+        _winScreen.SetActive(true);
+
+        DTweenLib.NewTween(
+            1f,
+            2f,
+            () => _win_bg.color.a,
+            v =>
+            {
+                Color cur = _win_bg.color;
+                cur.a = v;
+                _win_bg.color = cur;
+            },
+            DTweenLib.Tweentype.EXPONENTIAL
+        );
+
+        DTweenLib.NewTween(
+            _wintext_youFinalPos,
+            timeTotarget,
+            () => _wintext_you.transform.localPosition,
+            v => _wintext_you.transform.localPosition = v,
+            DTweenLib.Tweentype.EXPONENTIAL
+        );
+
+
+        DTweenLib.NewTween(
+            _wintext_winFinalPos,
+            timeTotarget,
+            () => _wintext_win.transform.localPosition,
+            v => _wintext_win.transform.localPosition = v,
+            DTweenLib.Tweentype.EXPONENTIAL
+        );
+
+        DTweenLib.NewTween(
+            _winrestart_finalpos,
+            timeTotarget,
+            () => _winrestart.transform.localPosition,
+            v => _winrestart.transform.localPosition = v,
+            DTweenLib.Tweentype.EXPONENTIAL
+        );
+
+        Scheduler.current.ExecuteLater(Bop, 2f);
+    }
+
+    
+    private void Bop()
+    {
+        BopinObject(_wintext_you, _wintext_youFinalPos, 2f);
+        BopinObject(_wintext_win, _wintext_winFinalPos, 2f);
+        BopinObject(_winrestart, _winrestart_finalpos, 2f);
+
+        Scheduler.current.ExecuteLater(Bop, 0.8f);
+    }
+
+    private void BopinObject(GameObject obj, Vector3 originalPos, float amount)
+    {
+        Vector3 bopPos = originalPos + new Vector3(0f, amount, 0f);
+
+        DTweenLib.NewTween(
+            bopPos,
+            0.4f,
+            () => obj.transform.localPosition,
+            v => obj.transform.localPosition = v,
+            DTweenLib.Tweentype.EXPONENTIAL
+        );
+
+        Scheduler.current.ExecuteLater(() =>
+        {
+            DTweenLib.NewTween(
+                originalPos,
+                0.4f,
+                () => obj.transform.localPosition,
+                v => obj.transform.localPosition = v,
+                DTweenLib.Tweentype.EXPONENTIAL
+            );
+        }, 0.4f);
+    }
 
 }
 

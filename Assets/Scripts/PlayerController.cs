@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
+using UnityEngine.UI;
 
 
 [RequireComponent(typeof(InputHandler))]
@@ -54,7 +55,6 @@ public class PlayerController : MonoBehaviour
 
 
     private bool MoveMode = false;
-
     
     void Start()
     {
@@ -63,7 +63,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if (!TilemapHandler.isPlayer1Alive) return;
+        if (!TilemapHandler.isPlayer1Alive || BotsHandler.instance.hasWon) return;
         if (Mouse.current.leftButton.wasPressedThisFrame) {
             if (MoveMode)
             {
@@ -221,4 +221,5 @@ public class PlayerController : MonoBehaviour
         MoveMode = true;
         _particlesHandler.ArrowTrailToggle(true);
     }
+
 }
