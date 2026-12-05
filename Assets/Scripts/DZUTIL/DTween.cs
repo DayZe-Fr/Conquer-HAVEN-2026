@@ -9,6 +9,7 @@ using UnityEngine.UIElements;
 public static class DTweenLib
 {
     private static DZUtil_Driver TheDriver;
+    public static DZUtil_Driver currDriver => TheDriver;
     public static bool IsInitialized = false; // for this, am intentionally making this a littlwe bad in the sense of using duplicates and having to check two different scripts
     // but im trying to quickly get this system done.
     // if i had more time, I'd improve this lib (since its an older library thingy i made for my previous game)
@@ -43,6 +44,9 @@ public static class DTweenLib
         if (!IsInitialized)
         {
             Init();
+        } else if (TheDriver == null)
+        {
+            TheDriver = DShakeLib.currDriver;
         }
         Tween<float> NewItem = new Tween<float>();
         NewItem.setValue = setter;

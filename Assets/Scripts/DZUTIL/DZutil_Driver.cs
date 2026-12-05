@@ -16,5 +16,6 @@ public class DZUtil_Driver : MonoBehaviour
     void Update()
     {
         DTweenLib.RunTween(Time.deltaTime);
+        DShakeLib.runShake(Time.deltaTime);
     }
 }

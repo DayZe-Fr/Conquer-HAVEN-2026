@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using NUnit.Framework;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -11,7 +13,12 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
     private TilemapHandler tileMap_Handler;
     private List<Bot> bots;
 
+    [SerializeField]
+    private static BotChance defaultChanceSet = new BotChance(8, 8, 8);
+
     private bool initialized = false;
+
+
 
     public void Init(Dictionary<Player_Identifier, Vector3Int> spawnPos)
     {
@@ -41,6 +48,12 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
         {
             List<Vector3Int> availableCells = new List<Vector3Int>();
 
+            //organized
+            List<Vector3Int> onAdjPlayer = new List<Vector3Int>();
+            List<Vector3Int> onBot = new List<Vector3Int>();
+            List<Vector3Int> otherCells = new List<Vector3Int>();
+
+
             foreach (Vector3Int ownedCell in bot.ownedTiles)
             {
                 Vector3Int[] directions =
@@ -65,9 +78,73 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
 
             if (availableCells.Count == 0) continue;
 
-            Vector3Int chosenCell = availableCells[Random.Range(0, availableCells.Count)];
+            Vector3Int playerPos = instance.tileMap_Handler.Player1Pos;
+            Vector3Int botPos = bot.BotPos;
+            
+            bool isTargetPlayerAvaliable = false;
 
-            if (tileMap_Handler.claimBotTile(chosenCell, bot.identifer)) // marked for needed modification
+            foreach (Vector3Int cell in availableCells)
+            {
+                if (cell == playerPos)
+                {
+                    isTargetPlayerAvaliable = true;
+                    continue;
+                }
+                bool nearPlayer = Mathf.Abs(cell.x - playerPos.x) <= 1 && Mathf.Abs(cell.y - playerPos.y) <= 1;
+            
+                bool nearBot = Mathf.Abs(cell.x - botPos.x) <= 1 && Mathf.Abs(cell.y - botPos.y) <= 1;
+            
+                if (nearPlayer) onAdjPlayer.Add(cell);
+                else if (nearBot) onBot.Add(cell);
+                else otherCells.Add(cell);
+            }
+
+            if (isTargetPlayerAvaliable && UnityEngine.Random.Range(0, defaultChanceSet.TargetPlayer_TakeChance_denom) == 0)
+            {
+                bool s = tileMap_Handler.claimBotTile(playerPos, bot.identifer);
+                if (s) 
+                {
+                    bot.ownedTiles.Add(playerPos);
+                    continue;
+                };
+            }
+
+            if (onAdjPlayer.Count > 0 && UnityEngine.Random.Range(0, defaultChanceSet.TargetPlayerAdjacentTile_TakeChance_denom) == 0)
+            {
+                Vector3Int cellToTake = onAdjPlayer[UnityEngine.Random.Range(0, onAdjPlayer.Count)];
+                bool s = tileMap_Handler.claimBotTile(cellToTake, bot.identifer);
+                if (s) 
+                {
+                    bot.ownedTiles.Add(cellToTake);
+                    continue;
+                };
+            }
+
+            if (onBot.Count > 0 && UnityEngine.Random.Range(0, defaultChanceSet.BotAdjacentDefence_TakeChance_denom) == 0)
+            {
+                Vector3Int cellToTake = onBot[UnityEngine.Random.Range(0, onBot.Count)];
+                bool s = tileMap_Handler.claimBotTile(cellToTake, bot.identifer);
+                if (s) 
+                {
+                    bot.ownedTiles.Add(cellToTake);
+                    continue;
+                };
+            }
+            
+            if (otherCells.Count > 0) {
+                Vector3Int cellToTake =otherCells[UnityEngine.Random.Range(0, otherCells.Count)];
+                bool s = tileMap_Handler.claimBotTile(cellToTake, bot.identifer);
+                if (s) 
+                {
+                    bot.ownedTiles.Add(cellToTake);
+                    continue;
+                };
+            }
+
+
+            Vector3Int chosenCell = availableCells[UnityEngine.Random.Range(0, availableCells.Count)];
+
+            if (tileMap_Handler.claimBotTile(chosenCell, bot.identifer)) // marked for needed modification (was also done)
             {
                 bot.ownedTiles.Add(chosenCell);
             }
@@ -209,4 +286,21 @@ public class BotsHandler : MonoBehaviour // ts a circular dep lololol (cant be b
         }
     }
 
+    [Serializable]
+    public struct BotChance
+    {
+        public int TargetPlayer_TakeChance_denom;
+        public int TargetPlayerAdjacentTile_TakeChance_denom;
+        public int BotAdjacentDefence_TakeChance_denom;
+
+        public BotChance(int playerTake, int playerAdjTake, int defTake)
+        {
+            TargetPlayer_TakeChance_denom = playerTake;
+            TargetPlayerAdjacentTile_TakeChance_denom = playerAdjTake;
+            BotAdjacentDefence_TakeChance_denom = defTake;
+        }
+    } 
+
 }
+
+

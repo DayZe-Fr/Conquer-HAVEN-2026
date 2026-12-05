@@ -281,7 +281,7 @@ public class TilemapHandler : MonoBehaviour
             return (int)Mathf.Round(8 * multiplier);
         }
     
-        return 4;
+        return calculateCaptureCost(cell, 4, 0.25f);
     }
 
     private int calculateCaptureCost(Vector3Int cell, int baseCost, float gradient) //need to make this more flxible

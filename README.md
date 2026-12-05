@@ -1,6 +1,6 @@
 # HackClub; HAVEN & HARVEST, 2026!
 
-## Game by: Dion, Asher, Sadev
+## Game by: Dion, Ash, Sadev
 
 ## Theme: Bounce Back
 
@@ -21,5 +21,9 @@ Careful, if you try to stay still, you will quickly find that the costs are base
 
 If you move your player to a tile directly adjacent to a enemy, the player will perform a bounce, and cut the cost of their character tiles by half!
 
+## Who ?
+Ash - 2d Art
+Dion - Building handler, Bug Fixing, Audio, Itch.io
+Sadev - Programming, Assembly, UI
 
 ### Itch.io link: https://diocario.itch.io/conquer
